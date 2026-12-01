@@ -139,6 +139,9 @@ class Enemy:
         shard = Shard(self.x + 12, self.y + 8, self.xp)
         game_world.add_object(shard, game_world.ITEM)
         game_world.add_collision_pair('player:shard', None, shard)
+        if augment.blast():                                     # 연쇄 폭발
+            from effects import Explosion                        # (effects 가 enemy 를 import 하므로 여기서)
+            game_world.add_object(Explosion(self.x, self.y), game_world.GLOW)
         server.stats['kills'] += 1
 
     def handle_collision(self, group, other):

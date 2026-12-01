@@ -12,6 +12,7 @@ AUGMENTS = {
     'burning_circle': ('타오르는 원', '확산 빛 안의 적도 탄다'),
     'swift_feet': ('가벼운 발', '이동 속도 +15%'),
     'thick_coat': ('두꺼운 외투', '받는 피해 -20%'),
+    'chain_blast': ('연쇄 폭발', '처치한 적이 폭발한다'),
 }
 
 
@@ -54,3 +55,11 @@ def move_speed_mult():
 
 def damage_taken_mult():
     return 1 - 0.2 * level('thick_coat')
+
+
+def blast():
+    """연쇄 폭발: (반경, 피해). 단계 0이면 None"""
+    lv = level('chain_blast')
+    if lv == 0:
+        return None
+    return 70 + 20 * lv, 20 + 15 * lv

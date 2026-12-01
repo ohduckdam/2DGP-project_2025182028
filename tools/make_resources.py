@@ -168,6 +168,19 @@ def make_pips():
         im.save(os.path.join(OUT, name + '.png'))
 
 
+def make_ring():
+    """연쇄 폭발 고리"""
+    n = 128
+    im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    for y in range(n):
+        for x in range(n):
+            d = math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n / 2)
+            a = max(0.0, 1 - abs(d - 0.85) / 0.15)
+            if a > 0:
+                im.putpixel((x, y), (255, int(140 + 90 * a), 60, int(255 * a)))
+    im.save(os.path.join(OUT, 'ring.png'))
+
+
 def make_red():
     """보스 돌진 예고선"""
     Image.new('RGBA', (8, 8), (230, 60, 70, 255)).save(os.path.join(OUT, 'red.png'))
@@ -226,6 +239,8 @@ TEXTS = {   # 이름: (글자, 크기, 색)
     'aug_swift_feet_desc': ('이동 속도 +15%', 24, MUTED),
     'aug_thick_coat_name': ('두꺼운 외투', 34, PAPER),
     'aug_thick_coat_desc': ('받는 피해 -20%', 24, MUTED),
+    'aug_chain_blast_name': ('연쇄 폭발', 34, PAPER),
+    'aug_chain_blast_desc': ('처치한 적이 폭발한다', 24, MUTED),
 }
 DIGIT_CHARS = '0123456789:'
 DIGIT_W, DIGIT_H = 20, 36       # ui.py 와 같아야 한다
@@ -288,4 +303,5 @@ if __name__ == '__main__':
     make_xp_fill()
     make_card()
     make_pips()
+    make_ring()
     print('resource/ 폴더에 이미지를 만들었습니다.')
