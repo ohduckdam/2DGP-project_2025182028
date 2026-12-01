@@ -7,6 +7,8 @@ import game_framework
 import game_world
 import server
 
+SPREAD_SLOW = 0.5     # 확산 빛 안에서 이동 속도 배율
+
 
 def random_edge_position(margin=30):
     """화면 가장자리 바로 바깥의 무작위 위치"""
@@ -44,6 +46,8 @@ class Enemy:
 
     def move_speed(self):
         speed = self.speed
+        if server.light.in_spread_light(self.x, self.y):
+            speed *= SPREAD_SLOW
         return speed
 
     def steer(self, ux, uy):
