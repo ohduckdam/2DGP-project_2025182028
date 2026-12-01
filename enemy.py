@@ -9,6 +9,7 @@ import server
 
 SPREAD_SLOW = 0.5     # 확산 빛 안에서 이동 속도 배율
 BEAM_DPS = 40         # 광선이 주는 초당 피해
+HP_BAR_W, HP_BAR_H = 40, 4
 
 
 def random_edge_position(margin=30):
@@ -39,11 +40,16 @@ class Enemy:
     draw_size = 48
     speed = 100
     max_hp = 60
+    hp_back = None
+    hp_fill = None
 
     def __init__(self, x, y):
         cls = type(self)
         if cls.image is None:
             cls.image = load_image(cls.image_file)
+        if Enemy.hp_back is None:
+            Enemy.hp_back = load_image('resource/hp_bar_back.png')
+            Enemy.hp_fill = load_image('resource/hp_bar_fill.png')
         self.x, self.y = x, y
         self.hp = self.max_hp
         self.dead = False
@@ -82,8 +88,19 @@ class Enemy:
         self.dead = True
         game_world.remove_object(self)
 
+    def draw_hp_bar(self):
+        y = self.y + self.draw_size / 2 + 6
+        Enemy.hp_back.draw(self.x, y, HP_BAR_W + 2, HP_BAR_H + 2)
+        ratio = max(0.0, self.hp / self.max_hp)
+        fill_w = HP_BAR_W * ratio
+        if fill_w >= 1:
+            # 남은 체력 비율만큼만 잘라서 왼쪽부터 그린다
+            Enemy.hp_fill.clip_draw(0, 0, max(1, int(64 * ratio)), 6,
+                                    self.x - HP_BAR_W / 2 + fill_w / 2, y, fill_w, HP_BAR_H)
+
     def draw(self):
         self.image.draw(self.x, self.y, self.draw_size, self.draw_size)
+        self.draw_hp_bar()
 
 
 class Shade(Enemy):
