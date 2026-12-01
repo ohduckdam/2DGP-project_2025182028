@@ -11,9 +11,11 @@ from light import Light
 from player import Player
 from ui import OilGauge, NightTimer, Banner, BossBar, XPBar
 from wave import WaveManager
+import augment
 import gameover_mode
 import ending_mode
 import pause_mode
+import levelup_mode
 
 DAWN_DELAY = 2.0          # 보스를 쓰러뜨린 뒤 엔딩으로 넘어가기까지
 dawn_timer = 0.0
@@ -72,6 +74,12 @@ def update():
     global dawn_timer
     game_world.update()
     game_world.handle_collisions()
+
+    if server.player.pending_levelups > 0:          # 레벨업: 증강 고르는 화면을 위에 띄운다
+        if augment.choices():
+            game_framework.push_mode(levelup_mode)
+            return
+        server.player.pending_levelups = 0          # 모든 증강이 최대 단계면 넘어간다
 
     server.stats['time'] += game_framework.frame_time
     if server.player.oil <= 0:                      # 빛이 꺼지면 게임 오버

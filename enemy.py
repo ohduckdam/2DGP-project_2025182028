@@ -3,6 +3,7 @@ import random
 
 from pico2d import load_image, get_canvas_width, get_canvas_height
 
+import augment
 import game_framework
 import game_world
 import server
@@ -110,7 +111,7 @@ class Enemy:
 
         if server.light.in_beam(self.x, self.y, self.radius):
             self.burning = 0.2
-            self.take_damage(BEAM_DPS * game_framework.frame_time)
+            self.take_damage(BEAM_DPS * augment.beam_damage_mult() * game_framework.frame_time)
 
         if self.burning > 0:
             self.burning -= game_framework.frame_time

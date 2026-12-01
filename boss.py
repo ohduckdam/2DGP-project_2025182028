@@ -3,6 +3,7 @@ import random
 
 from pico2d import load_image, get_canvas_width, get_canvas_height
 
+import augment
 import game_framework
 import game_world
 import server
@@ -89,6 +90,7 @@ class Boss:
 
         if server.light.in_beam(self.x, self.y, self.radius):
             mult = ABSORB_DAMAGE_MULT if self.state == 'ABSORB' else 1
+            mult *= augment.beam_damage_mult()
             self.take_damage(BEAM_DPS * mult * dt)
             self.burning = 0.2
         if self.burning > 0:

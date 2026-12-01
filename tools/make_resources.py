@@ -150,6 +150,24 @@ def make_xp_fill():
     Image.new('RGBA', (4, 4), (150, 220, 255, 255)).save(os.path.join(OUT, 'xp_fill.png'))
 
 
+def make_card():
+    """레벨업 증강 카드 배경 (300x380)"""
+    im = Image.new('RGBA', (300, 380), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, 299, 379), radius=18, fill=(36, 32, 63, 245), outline=(255, 181, 71, 255), width=3)
+    im.save(os.path.join(OUT, 'card.png'))
+
+
+def make_pips():
+    """증강 단계 표시 점: on(가진 단계), new(이번에 오를 단계), off(남은 단계)"""
+    for name, fill, outline in [('pip_on', (255, 181, 71), (255, 181, 71)),
+                                ('pip_new', (255, 236, 170), (255, 255, 255)),
+                                ('pip_off', (60, 55, 90), (110, 104, 150))]:
+        im = Image.new('RGBA', (24, 24), (0, 0, 0, 0))
+        ImageDraw.Draw(im).ellipse((2, 2, 21, 21), fill=fill + (255,), outline=outline + (255,), width=2)
+        im.save(os.path.join(OUT, name + '.png'))
+
+
 def make_red():
     """보스 돌진 예고선"""
     Image.new('RGBA', (8, 8), (230, 60, 70, 255)).save(os.path.join(OUT, 'red.png'))
@@ -194,6 +212,10 @@ TEXTS = {   # 이름: (글자, 크기, 색)
     'pause': ('일시 정지', 72, PAPER),
     'pause_hint': ('ESC  계속하기   ·   Q  타이틀로', 28, PAPER),
     'lv': ('Lv', 26, PAPER),
+    'levelup': ('레벨 업!  증강을 하나 고르세요', 52, LAMP),
+    'levelup_hint': ('1 · 2 · 3 키 또는 카드를 클릭해서 선택', 26, PAPER),
+    'aug_hot_flame_name': ('뜨거운 불꽃', 34, PAPER),
+    'aug_hot_flame_desc': ('광선 피해 +25%', 24, MUTED),
 }
 DIGIT_CHARS = '0123456789:'
 DIGIT_W, DIGIT_H = 20, 36       # ui.py 와 같아야 한다
@@ -252,4 +274,6 @@ if __name__ == '__main__':
     make_red()
     make_shard()
     make_xp_fill()
+    make_card()
+    make_pips()
     print('resource/ 폴더에 이미지를 만들었습니다.')

@@ -74,6 +74,7 @@ class Player:
         self.xp = 0                           # 빛 조각 (경험치)
         self.level = 1
         self.pending_levelups = 0             # 아직 고르지 않은 레벨업 수
+        self.augments = {}                    # 증강 키 → 단계
 
         self.states = {'IDLE': Idle(), 'RUN': Run()}
         self.machine = Machine(
