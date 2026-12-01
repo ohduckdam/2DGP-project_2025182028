@@ -133,6 +133,11 @@ def make_shade_eyes():
     im.save(os.path.join(OUT, 'shade_eyes.png'))
 
 
+def make_red():
+    """보스 돌진 예고선"""
+    Image.new('RGBA', (8, 8), (230, 60, 70, 255)).save(os.path.join(OUT, 'red.png'))
+
+
 # ---- 글자 이미지 (pico2d 에서 한글 폰트 없이 쓰려고 미리 그려 둔다) ----
 PAPER = (246, 239, 217)
 LAMP = (255, 181, 71)
@@ -211,4 +216,5 @@ if __name__ == '__main__':
     make_shade_eyes()
     make_texts()
     make_digits()
+    make_red()
     print('resource/ 폴더에 이미지를 만들었습니다.')

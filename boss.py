@@ -11,11 +11,16 @@ MAX_HP = 800
 SPEED = 60
 CHASE_TIME = 4.0              # 패턴 사이에 추격하는 시간
 CONTACT_DAMAGE = 20
+TELEGRAPH_TIME = 1.0          # 돌진 전 예고선 시간
+CHARGE_TIME = 1.0
+CHARGE_SPEED = 400
+CHARGE_DAMAGE = 25
 
 
 class Boss:
     """보스: 빛을 빨아들이는 그림자 달. 세 번째 밤이 끝나면 나타난다. (GLOW 레이어에 그린다)"""
     image = None
+    red = None
     radius = 60
     draw_size = 160
     max_hp = MAX_HP
@@ -23,6 +28,7 @@ class Boss:
     def __init__(self):
         if Boss.image is None:
             Boss.image = load_image('resource/boss.png')
+            Boss.red = load_image('resource/red.png')
         self.x, self.y = get_canvas_width() / 2, get_canvas_height() + 100     # 화면 위에서 내려온다
         self.hp = MAX_HP
         self.dead = False
@@ -30,17 +36,21 @@ class Boss:
         self.timer = CHASE_TIME
         self.burning = 0.0
         self.ember_timer = 0.0
+        self.charge_dir = 0.0
 
     @property
     def contact_damage(self):
-        return CONTACT_DAMAGE
+        return CHARGE_DAMAGE if self.state == 'CHARGE' else CONTACT_DAMAGE
 
     def angle_to_player(self):
         p = server.player
         return math.atan2(p.y - self.y, p.x - self.x)
 
     def next_pattern(self):
-        self.state, self.timer = 'CHASE', CHASE_TIME
+        pattern = 'CHARGE'
+        if pattern == 'CHARGE':
+            self.state, self.timer = 'TELEGRAPH', TELEGRAPH_TIME
+            self.charge_dir = self.angle_to_player()            # 예고하는 순간의 방향으로 돌진
 
     def update(self):
         dt = game_framework.frame_time
@@ -51,6 +61,17 @@ class Boss:
             self.y += math.sin(a) * SPEED * dt
             if self.timer <= 0:
                 self.next_pattern()
+        elif self.state == 'TELEGRAPH':
+            if self.timer <= 0:
+                self.state, self.timer = 'CHARGE', CHARGE_TIME
+        elif self.state == 'CHARGE':
+            self.x += math.cos(self.charge_dir) * CHARGE_SPEED * dt
+            self.y += math.sin(self.charge_dir) * CHARGE_SPEED * dt
+            m = self.radius
+            self.x = max(m, min(get_canvas_width() - m, self.x))
+            self.y = max(m, min(get_canvas_height() - m, self.y))
+            if self.timer <= 0:
+                self.state, self.timer = 'CHASE', CHASE_TIME
 
         if server.light.in_beam(self.x, self.y, self.radius):
             mult = 1
@@ -76,5 +97,13 @@ class Boss:
         pass                                    # 보스는 밀려나지 않는다 (피해는 호롱 쪽에서 처리)
 
     def draw(self):
+        if self.state == 'TELEGRAPH':
+            # 돌진할 방향으로 붉은 예고선
+            length = 600
+            mx = self.x + math.cos(self.charge_dir) * length / 2
+            my = self.y + math.sin(self.charge_dir) * length / 2
+            Boss.red.opacify(0.35 + 0.35 * (int(self.timer * 10) % 2))
+            Boss.red.rotate_draw(self.charge_dir, mx, my, length, 24)
+            Boss.red.opacify(1.0)
         size = self.draw_size
         Boss.image.draw(self.x, self.y, size, size)
