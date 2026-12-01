@@ -2,6 +2,8 @@ import math
 
 from pico2d import load_image, get_canvas_width, get_canvas_height
 
+import augment
+
 # tools/make_resources.py 의 값과 같아야 한다
 SPREAD_SIZE = 512          # spread_hole.png 크기
 SPREAD_BASE_R = 128        # spread_hole.png 의 기준 빛 반경
@@ -20,7 +22,9 @@ class Light:
     def __init__(self, player):
         self.player = player
         self.spread_hole = load_image('resource/spread_hole.png')
-        self.focus_hole = load_image('resource/focus_hole.png')
+        # 굵은 광선 단계(0~3)별 집중 마스크
+        self.focus_holes = [load_image('resource/focus_hole.png' if i == 0 else f'resource/focus_hole_{i}.png')
+                            for i in range(4)]
         self.dark = load_image('resource/dark.png')
 
     @property
@@ -42,7 +46,8 @@ class Light:
         dx, dy = x - p.x, y - p.y
         along = dx * math.cos(a) + dy * math.sin(a)       # 광선 방향으로의 거리
         side = -dx * math.sin(a) + dy * math.cos(a)       # 광선에서 옆으로 벗어난 거리
-        return -r <= along <= BEAM_LENGTH + r and abs(side) <= BEAM_HALF_WIDTH + r
+        half_width = BEAM_HALF_WIDTH * augment.beam_width_mult()
+        return -r <= along <= BEAM_LENGTH + r and abs(side) <= half_width + r
 
     # ---- 그리기 ----
     def fill_outside(self, left, bottom, right, top):
@@ -72,7 +77,7 @@ class Light:
             self.spread_hole.draw(p.x, p.y, size, size)
             half = size / 2
         else:
-            self.focus_hole.rotate_draw(p.aim_angle, p.x, p.y)
+            self.focus_holes[augment.level('wide_beam')].rotate_draw(p.aim_angle, p.x, p.y)
             # 회전한 이미지는 최소한 반지름 FOCUS_SIZE/2 원을 덮는다. 그 원 안에 들어가는 정사각형 바깥을 채운다.
             half = FOCUS_SIZE / 2 / math.sqrt(2)
         self.fill_outside(p.x - half, p.y - half, p.x + half, p.y + half)

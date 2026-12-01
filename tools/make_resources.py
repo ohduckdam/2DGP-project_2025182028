@@ -53,7 +53,7 @@ def make_spread_hole():
     im.save(os.path.join(OUT, 'spread_hole.png'))
 
 
-def make_focus_hole():
+def make_focus_hole(half_width=BEAM_HALF_WIDTH, name='focus_hole.png'):
     """작은 원 + 오른쪽(0도 방향)으로 뻗은 막대 모양 광선 구멍. 게임에서 마우스 방향으로 회전시킨다."""
     n = FOCUS_SIZE
     c = n / 2
@@ -68,13 +68,13 @@ def make_focus_hole():
             # 광선 (x 축 양의 방향)
             # 광선 끝 30px 동안 서서히 어두워져서 BEAM_LENGTH 에서 완전히 어두워진다
             along_out = max(0.0, dx - (BEAM_LENGTH - 30), -dx)
-            side_out = max(0.0, abs(dy) - (BEAM_HALF_WIDTH - 6))
+            side_out = max(0.0, abs(dy) - (half_width - 6))
             beam_dark = smooth(max(along_out / 30, side_out / 8))
             dark = min(circle_dark, beam_dark)
             beam_warm = 0.25 * max(0.0, 1 - max(dx, 0) / BEAM_LENGTH) * (1 - beam_dark)
             circle_warm = 0.12 * (1 - circle_dark)
             px[x, y] = mix(dark, max(beam_warm, circle_warm))
-    im.save(os.path.join(OUT, 'focus_hole.png'))
+    im.save(os.path.join(OUT, name))
 
 
 def make_dark():
@@ -216,6 +216,8 @@ TEXTS = {   # 이름: (글자, 크기, 색)
     'levelup_hint': ('1 · 2 · 3 키 또는 카드를 클릭해서 선택', 26, PAPER),
     'aug_hot_flame_name': ('뜨거운 불꽃', 34, PAPER),
     'aug_hot_flame_desc': ('광선 피해 +25%', 24, MUTED),
+    'aug_wide_beam_name': ('굵은 광선', 34, PAPER),
+    'aug_wide_beam_desc': ('광선 폭 +30%', 24, MUTED),
 }
 DIGIT_CHARS = '0123456789:'
 DIGIT_W, DIGIT_H = 20, 36       # ui.py 와 같아야 한다
@@ -264,6 +266,8 @@ def make_digits():
 if __name__ == '__main__':
     make_spread_hole()
     make_focus_hole()
+    for i in (1, 2, 3):                                     # 굵은 광선 단계별 마스크
+        make_focus_hole(BEAM_HALF_WIDTH * (1 + 0.3 * i), f'focus_hole_{i}.png')
     make_dark()
     make_oil_bar()
     make_background()

@@ -7,6 +7,7 @@ MAX_LEVEL = 3
 # 증강 목록: 키 → (이름, 설명).  이름/설명 글자 이미지는 tools/make_resources.py 가 resource/text/ 에 만든다
 AUGMENTS = {
     'hot_flame': ('뜨거운 불꽃', '광선 피해 +25%'),
+    'wide_beam': ('굵은 광선', '광선 폭 +30%'),
 }
 
 
@@ -28,3 +29,7 @@ def take(key):
 # ---- 증강 효과 (다른 모듈이 이 값을 읽어서 쓴다) ----
 def beam_damage_mult():
     return 1 + 0.25 * level('hot_flame')
+
+
+def beam_width_mult():
+    return 1 + 0.3 * level('wide_beam')
