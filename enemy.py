@@ -9,6 +9,7 @@ import server
 
 SPREAD_SLOW = 0.5     # 확산 빛 안에서 이동 속도 배율
 BEAM_DPS = 40         # 광선이 주는 초당 피해
+KNOCKBACK = 40        # 호롱과 부딪혔을 때 밀려나는 거리
 HP_BAR_W, HP_BAR_H = 40, 4
 
 
@@ -29,6 +30,7 @@ def spawn(cls, x, y):
     """적을 만들어 게임 월드와 충돌 그룹에 등록한다"""
     enemy = cls(x, y)
     game_world.add_object(enemy, game_world.OBJECT)
+    game_world.add_collision_pair('player:enemy', None, enemy)
     return enemy
 
 
@@ -64,6 +66,7 @@ class Enemy:
     draw_size = 48
     speed = 100
     max_hp = 60
+    contact_damage = 15
     hp_back = None
     hp_fill = None
 
@@ -121,6 +124,14 @@ class Enemy:
     def die(self):
         self.dead = True
         game_world.remove_object(self)
+
+    def handle_collision(self, group, other):
+        if group == 'player:enemy':
+            # 호롱과 부딪히면 반대쪽으로 밀려난다
+            dx, dy = self.x - other.x, self.y - other.y
+            d = math.hypot(dx, dy) or 1
+            self.x += dx / d * KNOCKBACK
+            self.y += dy / d * KNOCKBACK
 
     def draw_hp_bar(self):
         y = self.y + self.draw_size / 2 + 6

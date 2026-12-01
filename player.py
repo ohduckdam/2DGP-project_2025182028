@@ -12,6 +12,8 @@ import game_framework
 MOVE_SPEED = 200          # 이동 속도 (px/초)
 MAX_OIL = 100.0
 OIL_DRAIN = {'SPREAD': 2.0, 'FOCUS': 1.0}   # 모드별 초당 기름 소모
+RADIUS = 20               # 충돌 반지름
+INVINCIBLE_TIME = 1.0     # 맞은 뒤 무적 시간 (초)
 
 # ---- 스프라이트 ----
 FRAME_W, FRAME_H = 88, 80                 # horong_sheet.png 한 칸 크기 (4칸: 대기, 걷기1~3)
@@ -67,6 +69,8 @@ class Player:
         self.wheel_mode = 'SPREAD'            # 휠로 고른 모드
         self.left_button_held = False         # 좌클릭을 누르는 동안은 집중 (휠이 불편할 때 대안)
         self.mouse_x, self.mouse_y = self.x + 100, self.y
+        self.radius = RADIUS
+        self.invincible = 0.0                 # 남은 무적 시간
 
         self.states = {'IDLE': Idle(), 'RUN': Run()}
         self.machine = Machine(
@@ -136,10 +140,22 @@ class Player:
         if self.state == 'RUN':
             self.stop_run()
 
+    # ---- 피격 / 아이템 ----
+    def hit(self, damage):
+        if self.invincible > 0:
+            return
+        self.oil = max(0.0, self.oil - damage)
+        self.invincible = INVINCIBLE_TIME
+
+    def handle_collision(self, group, other):
+        if group == 'player:enemy':
+            self.hit(other.contact_damage)
+
     # ---- 매 프레임 ----
     def update(self):
         self.states[self.state].do(self)
         self.oil = max(0.0, self.oil - OIL_DRAIN[self.light_mode] * game_framework.frame_time)
+        self.invincible = max(0.0, self.invincible - game_framework.frame_time)
 
     def draw_frame(self, index):
         flip = '' if self.face_dir == 1 else 'h'
@@ -147,4 +163,6 @@ class Player:
                                        0, flip, self.x, self.y, DRAW_W, DRAW_H)
 
     def draw(self):
+        if self.invincible > 0 and int(self.invincible * 10) % 2 == 0:    # 무적 시간에는 깜빡임
+            return
         self.states[self.state].draw(self)

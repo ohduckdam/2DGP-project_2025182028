@@ -35,6 +35,7 @@ def init():
     game_world.add_object(server.player, game_world.OBJECT)
     game_world.add_object(server.light, game_world.DARKNESS)
     game_world.add_object(OilGauge(server.player), game_world.UI)
+    game_world.add_collision_pair('player:enemy', server.player, None)
 
 
 def finish():
@@ -53,6 +54,7 @@ def resume():
 def update():
     global spawn_timer
     game_world.update()
+    game_world.handle_collisions()
 
     # 임시: 일정 간격으로 화면 가장자리에서 그림자 생성
     spawn_timer -= game_framework.frame_time
