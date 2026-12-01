@@ -11,6 +11,7 @@ AUGMENTS = {
     'warm_light': ('따스한 빛', '확산 반경 +15%'),
     'burning_circle': ('타오르는 원', '확산 빛 안의 적도 탄다'),
     'swift_feet': ('가벼운 발', '이동 속도 +15%'),
+    'thick_coat': ('두꺼운 외투', '받는 피해 -20%'),
 }
 
 
@@ -49,3 +50,7 @@ def spread_dps():
 
 def move_speed_mult():
     return 1 + 0.15 * level('swift_feet')
+
+
+def damage_taken_mult():
+    return 1 - 0.2 * level('thick_coat')

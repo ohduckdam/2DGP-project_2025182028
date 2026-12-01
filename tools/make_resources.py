@@ -224,6 +224,8 @@ TEXTS = {   # 이름: (글자, 크기, 색)
     'aug_burning_circle_desc': ('확산 빛 안의 적도 탄다', 24, MUTED),
     'aug_swift_feet_name': ('가벼운 발', 34, PAPER),
     'aug_swift_feet_desc': ('이동 속도 +15%', 24, MUTED),
+    'aug_thick_coat_name': ('두꺼운 외투', 34, PAPER),
+    'aug_thick_coat_desc': ('받는 피해 -20%', 24, MUTED),
 }
 DIGIT_CHARS = '0123456789:'
 DIGIT_W, DIGIT_H = 20, 36       # ui.py 와 같아야 한다

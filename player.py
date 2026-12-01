@@ -150,6 +150,7 @@ class Player:
     def hit(self, damage):
         if self.invincible > 0:
             return
+        damage *= augment.damage_taken_mult()
         self.oil = max(0.0, self.oil - damage)
         self.invincible = INVINCIBLE_TIME
 
