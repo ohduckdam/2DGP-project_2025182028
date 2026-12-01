@@ -3,14 +3,16 @@ from sdl2 import SDL_QUIT, SDL_KEYDOWN, SDLK_ESCAPE
 
 import game_framework
 import game_world
+import server
 from background import Background
+from enemy import Shade, random_edge_position, spawn
 from events import get_events      # 마우스 휠까지 받기 위해 pico2d 대신 events.py 의 get_events 사용
 from light import Light
 from player import Player
 from ui import OilGauge
 
-player = None
-light = None
+SPAWN_INTERVAL = 3.0      # 임시 적 생성 간격 (다음 단계에서 웨이브로 바꿀 예정)
+spawn_timer = 0.0
 
 
 def handle_events():
@@ -20,28 +22,28 @@ def handle_events():
         elif event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
             game_framework.quit()
         else:
-            player.handle_event(event)
+            server.player.handle_event(event)
 
 
 def init():
-    global player, light
-    player = Player()
-    light = Light(player)
+    global spawn_timer
+    server.player = Player()
+    server.light = Light(server.player)
+    spawn_timer = 1.0
 
     game_world.add_object(Background(), game_world.BACKGROUND)
-    game_world.add_object(player, game_world.OBJECT)
-    game_world.add_object(light, game_world.DARKNESS)
-    game_world.add_object(OilGauge(player), game_world.UI)
+    game_world.add_object(server.player, game_world.OBJECT)
+    game_world.add_object(server.light, game_world.DARKNESS)
+    game_world.add_object(OilGauge(server.player), game_world.UI)
 
 
 def finish():
-    global player, light
     game_world.clear()
-    player, light = None, None
+    server.player, server.light = None, None
 
 
 def pause():
-    player.pause()
+    server.player.pause()
 
 
 def resume():
@@ -49,7 +51,15 @@ def resume():
 
 
 def update():
+    global spawn_timer
     game_world.update()
+
+    # 임시: 일정 간격으로 화면 가장자리에서 그림자 생성
+    spawn_timer -= game_framework.frame_time
+    if spawn_timer <= 0:
+        spawn_timer = SPAWN_INTERVAL
+        x, y = random_edge_position()
+        spawn(Shade, x, y)
 
 
 def render():

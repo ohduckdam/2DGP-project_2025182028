@@ -1,7 +1,7 @@
-# 레이어 순서대로 그린다. 어둠은 캐릭터 위, UI 아래.
-BACKGROUND, OBJECT, DARKNESS, UI = 0, 1, 2, 3
+# 레이어 순서대로 그린다. GLOW 는 어둠 위에 그려서 어둠 속에서도 보이는 것 (붉은 눈, 유령, 불꽃, 보스)
+BACKGROUND, ITEM, OBJECT, DARKNESS, GLOW, UI = 0, 1, 2, 3, 4, 5
 
-world = [[], [], [], []]
+world = [[] for _ in range(6)]
 
 
 def add_object(o, depth=OBJECT):
@@ -13,6 +13,10 @@ def remove_object(o):
         if o in layer:
             layer.remove(o)
             return
+
+
+def objects(depth):
+    return world[depth]
 
 
 def update():
