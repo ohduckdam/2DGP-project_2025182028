@@ -8,6 +8,7 @@ MAX_LEVEL = 3
 AUGMENTS = {
     'hot_flame': ('뜨거운 불꽃', '광선 피해 +25%'),
     'wide_beam': ('굵은 광선', '광선 폭 +30%'),
+    'warm_light': ('따스한 빛', '확산 반경 +15%'),
 }
 
 
@@ -33,3 +34,7 @@ def beam_damage_mult():
 
 def beam_width_mult():
     return 1 + 0.3 * level('wide_beam')
+
+
+def spread_radius_mult():
+    return 1 + 0.15 * level('warm_light')

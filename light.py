@@ -29,7 +29,7 @@ class Light:
 
     @property
     def radius(self):
-        return SPREAD_MIN_R + self.player.oil * SPREAD_PER_OIL
+        return (SPREAD_MIN_R + self.player.oil * SPREAD_PER_OIL) * augment.spread_radius_mult()
 
     # ---- 판정 (다음 주차에 적과 함께 사용) ----
     def in_spread_light(self, x, y):

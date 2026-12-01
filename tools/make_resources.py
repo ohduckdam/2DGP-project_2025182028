@@ -218,6 +218,8 @@ TEXTS = {   # 이름: (글자, 크기, 색)
     'aug_hot_flame_desc': ('광선 피해 +25%', 24, MUTED),
     'aug_wide_beam_name': ('굵은 광선', 34, PAPER),
     'aug_wide_beam_desc': ('광선 폭 +30%', 24, MUTED),
+    'aug_warm_light_name': ('따스한 빛', 34, PAPER),
+    'aug_warm_light_desc': ('확산 반경 +15%', 24, MUTED),
 }
 DIGIT_CHARS = '0123456789:'
 DIGIT_W, DIGIT_H = 20, 36       # ui.py 와 같아야 한다
