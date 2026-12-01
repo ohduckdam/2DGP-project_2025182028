@@ -1,4 +1,5 @@
 import math
+import random
 
 from pico2d import load_image, get_canvas_width, get_canvas_height
 
@@ -15,6 +16,9 @@ TELEGRAPH_TIME = 1.0          # 돌진 전 예고선 시간
 CHARGE_TIME = 1.0
 CHARGE_SPEED = 400
 CHARGE_DAMAGE = 25
+ABSORB_TIME = 3.0             # 빛 흡수 시간
+ABSORB_DRAIN = 5              # 초당 빨아들이는 기름
+ABSORB_DAMAGE_MULT = 2        # 흡수 중에는 광선 피해 2배
 
 
 class Boss:
@@ -47,10 +51,12 @@ class Boss:
         return math.atan2(p.y - self.y, p.x - self.x)
 
     def next_pattern(self):
-        pattern = 'CHARGE'
+        pattern = random.choice(['CHARGE', 'ABSORB'])
         if pattern == 'CHARGE':
             self.state, self.timer = 'TELEGRAPH', TELEGRAPH_TIME
             self.charge_dir = self.angle_to_player()            # 예고하는 순간의 방향으로 돌진
+        else:
+            self.state, self.timer = 'ABSORB', ABSORB_TIME
 
     def update(self):
         dt = game_framework.frame_time
@@ -72,9 +78,14 @@ class Boss:
             self.y = max(m, min(get_canvas_height() - m, self.y))
             if self.timer <= 0:
                 self.state, self.timer = 'CHASE', CHASE_TIME
+        elif self.state == 'ABSORB':
+            p = server.player
+            p.oil = max(0.0, p.oil - ABSORB_DRAIN * dt)
+            if self.timer <= 0:
+                self.state, self.timer = 'CHASE', CHASE_TIME
 
         if server.light.in_beam(self.x, self.y, self.radius):
-            mult = 1
+            mult = ABSORB_DAMAGE_MULT if self.state == 'ABSORB' else 1
             self.take_damage(BEAM_DPS * mult * dt)
             self.burning = 0.2
         if self.burning > 0:
@@ -82,7 +93,7 @@ class Boss:
             self.ember_timer -= dt
             if self.ember_timer <= 0:
                 self.ember_timer = 0.03
-                game_world.add_object(Ember(self.x, self.y), game_world.GLOW)
+                game_world.add_object(Ember(self.x + random.uniform(-40, 40), self.y), game_world.GLOW)
 
     def take_damage(self, amount):
         if self.dead:
@@ -106,4 +117,6 @@ class Boss:
             Boss.red.rotate_draw(self.charge_dir, mx, my, length, 24)
             Boss.red.opacify(1.0)
         size = self.draw_size
+        if self.state == 'ABSORB':
+            size *= 1.0 + 0.06 * math.sin(self.timer * 20)     # 흡수 중에는 꿈틀거린다
         Boss.image.draw(self.x, self.y, size, size)
