@@ -11,6 +11,7 @@ from light import Light
 from player import Player
 from ui import OilGauge, NightTimer, Banner, BossBar
 from wave import WaveManager
+import gameover_mode
 
 
 def handle_events():
@@ -28,6 +29,7 @@ def init():
     server.light = Light(server.player)
     server.wave = WaveManager()
     server.boss = None
+    server.stats = {'night': 1, 'time': 0.0, 'kills': 0}
 
     game_world.add_object(Background(), game_world.BACKGROUND)
     game_world.add_object(server.wave, game_world.BACKGROUND)
@@ -60,6 +62,10 @@ def resume():
 def update():
     game_world.update()
     game_world.handle_collisions()
+
+    server.stats['time'] += game_framework.frame_time
+    if server.player.oil <= 0:                      # 빛이 꺼지면 게임 오버
+        game_framework.change_mode(gameover_mode)
 
 
 def render():

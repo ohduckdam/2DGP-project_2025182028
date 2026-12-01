@@ -27,6 +27,7 @@ class WaveManager:
         self.state = 'NIGHT'
         self.time_left = NIGHTS[index]['duration']
         self.spawn_timer = 1.0
+        server.stats['night'] = index + 1
 
     def spawn_enemy(self):
         cfg = NIGHTS[self.night]

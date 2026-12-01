@@ -130,6 +130,7 @@ class Enemy:
         oil = Oil(self.x, self.y, self.oil_drop)
         game_world.add_object(oil, game_world.ITEM)
         game_world.add_collision_pair('player:oil', None, oil)
+        server.stats['kills'] += 1
 
     def handle_collision(self, group, other):
         if group == 'player:enemy':

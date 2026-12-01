@@ -3,3 +3,6 @@ player = None
 light = None
 wave = None
 boss = None
+
+# 게임 결과 (게임 오버 / 엔딩 화면에서 표시)
+stats = {'night': 1, 'time': 0.0, 'kills': 0}
