@@ -181,6 +181,19 @@ def make_ring():
     im.save(os.path.join(OUT, 'ring.png'))
 
 
+def make_firefly():
+    """반딧불: 가운데가 밝고 바깥으로 퍼지는 빛"""
+    n = 20
+    im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    for y in range(n):
+        for x in range(n):
+            d = math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n / 2)
+            if d < 1:
+                a = (1 - d) ** 1.5
+                im.putpixel((x, y), (int(220 + 35 * a), 255, int(120 + 100 * a), int(255 * min(1, a * 1.6))))
+    im.save(os.path.join(OUT, 'firefly.png'))
+
+
 def make_red():
     """보스 돌진 예고선"""
     Image.new('RGBA', (8, 8), (230, 60, 70, 255)).save(os.path.join(OUT, 'red.png'))
@@ -241,6 +254,8 @@ TEXTS = {   # 이름: (글자, 크기, 색)
     'aug_thick_coat_desc': ('받는 피해 -20%', 24, MUTED),
     'aug_chain_blast_name': ('연쇄 폭발', 34, PAPER),
     'aug_chain_blast_desc': ('처치한 적이 폭발한다', 24, MUTED),
+    'aug_firefly_name': ('반딧불 친구', 34, PAPER),
+    'aug_firefly_desc': ('주위를 도는 반딧불 +1', 24, MUTED),
 }
 DIGIT_CHARS = '0123456789:'
 DIGIT_W, DIGIT_H = 20, 36       # ui.py 와 같아야 한다
@@ -304,4 +319,5 @@ if __name__ == '__main__':
     make_card()
     make_pips()
     make_ring()
+    make_firefly()
     print('resource/ 폴더에 이미지를 만들었습니다.')

@@ -46,3 +46,42 @@ class Explosion:
         Explosion.image.opacify(max(0.0, 1 - progress))
         Explosion.image.draw(self.x, self.y, size, size)
         Explosion.image.opacify(1.0)
+
+
+class FireflyRing:
+    """반딧불 친구: 호롱 주위를 도는 반딧불. 닿은 적에게 피해 (같은 적은 0.5초에 한 번)"""
+    image = None
+    ORBIT_R = 80
+    TURN_SPEED = 2.5          # 초당 회전 (라디안)
+    HIT_R = 10
+    DAMAGE = 12
+    HIT_COOLDOWN = 0.5
+
+    def __init__(self):
+        if FireflyRing.image is None:
+            FireflyRing.image = load_image('resource/firefly.png')
+        self.angle = 0.0
+        self.time = 0.0
+        self.next_hit = {}    # 적 → 다시 맞을 수 있는 시각
+
+    def positions(self):
+        n = augment.firefly_count()
+        p = server.player
+        return [(p.x + math.cos(self.angle + 2 * math.pi * i / n) * FireflyRing.ORBIT_R,
+                 p.y + math.sin(self.angle + 2 * math.pi * i / n) * FireflyRing.ORBIT_R) for i in range(n)]
+
+    def update(self):
+        dt = game_framework.frame_time
+        self.time += dt
+        self.angle += FireflyRing.TURN_SPEED * dt
+        for fx, fy in self.positions():
+            for t in damage_targets():
+                if (math.hypot(t.x - fx, t.y - fy) <= FireflyRing.HIT_R + t.radius
+                        and self.next_hit.get(t, 0) <= self.time):
+                    self.next_hit[t] = self.time + FireflyRing.HIT_COOLDOWN
+                    t.take_damage(FireflyRing.DAMAGE)
+        self.next_hit = {t: v for t, v in self.next_hit.items() if not t.dead}
+
+    def draw(self):
+        for fx, fy in self.positions():
+            FireflyRing.image.draw(fx, fy, 28, 28)

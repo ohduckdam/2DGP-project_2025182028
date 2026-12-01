@@ -5,6 +5,7 @@ import game_framework
 import game_world
 import server
 from background import Background
+from effects import FireflyRing
 from enemy import GlowPainter
 from events import get_events      # 마우스 휠까지 받기 위해 pico2d 대신 events.py 의 get_events 사용
 from light import Light
@@ -45,6 +46,7 @@ def init():
     game_world.add_object(server.player, game_world.OBJECT)
     game_world.add_object(server.light, game_world.DARKNESS)
     game_world.add_object(GlowPainter(), game_world.GLOW)
+    game_world.add_object(FireflyRing(), game_world.GLOW)
     game_world.add_object(OilGauge(server.player), game_world.UI)
     game_world.add_object(NightTimer(), game_world.UI)
     game_world.add_object(Banner(), game_world.UI)

@@ -13,6 +13,7 @@ AUGMENTS = {
     'swift_feet': ('가벼운 발', '이동 속도 +15%'),
     'thick_coat': ('두꺼운 외투', '받는 피해 -20%'),
     'chain_blast': ('연쇄 폭발', '처치한 적이 폭발한다'),
+    'firefly': ('반딧불 친구', '주위를 도는 반딧불 +1'),
 }
 
 
@@ -63,3 +64,7 @@ def blast():
     if lv == 0:
         return None
     return 70 + 20 * lv, 20 + 15 * lv
+
+
+def firefly_count():
+    return level('firefly')
