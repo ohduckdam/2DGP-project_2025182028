@@ -4,6 +4,7 @@ from sdl2 import SDL_QUIT, SDL_KEYDOWN, SDLK_ESCAPE, SDLK_RETURN
 import game_framework
 import play_mode
 import server
+import title_mode
 from events import get_events
 from ui import text, draw_center, draw_right, Digits, mmss
 
@@ -36,7 +37,7 @@ def handle_events():
         elif event.type == SDL_KEYDOWN and event.key == SDLK_RETURN:
             game_framework.change_mode(play_mode)            # 첫 번째 밤부터 다시
         elif event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
-            game_framework.quit()
+            game_framework.change_mode(title_mode)
 
 
 def update():

@@ -162,10 +162,14 @@ TEXTS = {   # 이름: (글자, 크기, 색)
     'boss_appear': ('어둠의 근원이 나타났다', 56, BLOOD),
     'boss_label': ('어둠의 근원', 24, PAPER),
     'gameover': ('빛이 꺼졌다', 96, LAMP),
-    'gameover_hint': ('Enter  다시 하기   ·   ESC  종료', 28, PAPER),
+    'gameover_hint': ('Enter  다시 하기   ·   ESC  타이틀로', 28, PAPER),
     'stat_night': ('도달한 밤', 32, MUTED),
     'stat_time': ('버틴 시간', 32, MUTED),
     'stat_kills': ('처치한 적', 32, MUTED),
+    'title': ('어둠속 살아남기', 110, PAPER),
+    'title_sub': ('빛이 곧 생명인, 어둠 속 생존 액션', 32, LAMP),
+    'title_hint': ('Enter  시작   ·   ESC  종료', 28, PAPER),
+    'controls': ('WASD 이동   ·   마우스 빛 방향   ·   휠 위 확산 / 휠 아래 집중 (좌클릭 유지도 집중)', 22, MUTED),
 }
 DIGIT_CHARS = '0123456789:'
 DIGIT_W, DIGIT_H = 20, 36       # ui.py 와 같아야 한다
