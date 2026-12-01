@@ -6,6 +6,7 @@ from pico2d import load_image, get_canvas_width, get_canvas_height
 import game_framework
 import game_world
 import server
+from oil import Oil
 
 SPREAD_SLOW = 0.5     # 확산 빛 안에서 이동 속도 배율
 BEAM_DPS = 40         # 광선이 주는 초당 피해
@@ -67,6 +68,7 @@ class Enemy:
     speed = 100
     max_hp = 60
     contact_damage = 15
+    oil_drop = 8
     hp_back = None
     hp_fill = None
 
@@ -124,6 +126,9 @@ class Enemy:
     def die(self):
         self.dead = True
         game_world.remove_object(self)
+        oil = Oil(self.x, self.y, self.oil_drop)
+        game_world.add_object(oil, game_world.ITEM)
+        game_world.add_collision_pair('player:oil', None, oil)
 
     def handle_collision(self, group, other):
         if group == 'player:enemy':

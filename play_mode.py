@@ -38,6 +38,7 @@ def init():
     game_world.add_object(GlowPainter(), game_world.GLOW)
     game_world.add_object(OilGauge(server.player), game_world.UI)
     game_world.add_collision_pair('player:enemy', server.player, None)
+    game_world.add_collision_pair('player:oil', server.player, None)
 
 
 def finish():

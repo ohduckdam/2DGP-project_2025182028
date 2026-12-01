@@ -147,9 +147,14 @@ class Player:
         self.oil = max(0.0, self.oil - damage)
         self.invincible = INVINCIBLE_TIME
 
+    def add_oil(self, amount):
+        self.oil = min(MAX_OIL, self.oil + amount)
+
     def handle_collision(self, group, other):
         if group == 'player:enemy':
             self.hit(other.contact_damage)
+        elif group == 'player:oil':
+            self.add_oil(other.amount)
 
     # ---- 매 프레임 ----
     def update(self):
