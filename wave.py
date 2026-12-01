@@ -9,9 +9,10 @@ from enemy import Enemy, Shade, Ghost, random_edge_position, spawn
 # 밤별 설정: 길이(초), 적 생성 간격(초), 유령 비율
 NIGHTS = [
     {'duration': 90, 'interval': 3.0, 'ghost_ratio': 0.0},
-    {'duration': 120, 'interval': 1.8, 'ghost_ratio': 0.3},
-    {'duration': 60, 'interval': 2.0, 'ghost_ratio': 0.3},     # 이 밤이 끝나면 보스 등장
+    {'duration': 120, 'interval': 1.6, 'ghost_ratio': 0.3},
+    {'duration': 60, 'interval': 1.5, 'ghost_ratio': 0.35},    # 이 밤이 끝나면 보스 등장
 ]
+HP_SCALE = [1.0, 1.3, 1.6]  # 밤이 지날수록 적 체력 배율 (증강으로 강해지는 만큼)
 CLEAR_TIME = 3.0          # 밤과 밤 사이 쉬는 시간
 NIGHT_BONUS_OIL = 50      # 밤을 버티면 회복하는 기름
 
@@ -33,7 +34,8 @@ class WaveManager:
         cfg = NIGHTS[self.night]
         cls = Ghost if random.random() < cfg['ghost_ratio'] else Shade
         x, y = random_edge_position()
-        spawn(cls, x, y)
+        enemy = spawn(cls, x, y)
+        enemy.max_hp = enemy.hp = enemy.max_hp * HP_SCALE[self.night]
 
     def clear_enemies(self):
         for o in game_world.objects(game_world.OBJECT)[:]:
