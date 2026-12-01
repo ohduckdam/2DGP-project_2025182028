@@ -93,6 +93,9 @@ class Boss:
             mult *= augment.beam_damage_mult()
             self.take_damage(BEAM_DPS * mult * dt)
             self.burning = 0.2
+        elif augment.spread_dps() > 0 and server.light.in_spread_light(self.x, self.y):
+            self.take_damage(augment.spread_dps() * dt)
+            self.burning = 0.2
         if self.burning > 0:
             self.burning -= dt
             self.ember_timer -= dt

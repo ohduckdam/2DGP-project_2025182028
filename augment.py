@@ -9,6 +9,7 @@ AUGMENTS = {
     'hot_flame': ('뜨거운 불꽃', '광선 피해 +25%'),
     'wide_beam': ('굵은 광선', '광선 폭 +30%'),
     'warm_light': ('따스한 빛', '확산 반경 +15%'),
+    'burning_circle': ('타오르는 원', '확산 빛 안의 적도 탄다'),
 }
 
 
@@ -38,3 +39,8 @@ def beam_width_mult():
 
 def spread_radius_mult():
     return 1 + 0.15 * level('warm_light')
+
+
+def spread_dps():
+    """타오르는 원: 확산 빛 안의 적이 받는 초당 피해"""
+    return 8 * level('burning_circle')

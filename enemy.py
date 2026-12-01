@@ -112,6 +112,9 @@ class Enemy:
         if server.light.in_beam(self.x, self.y, self.radius):
             self.burning = 0.2
             self.take_damage(BEAM_DPS * augment.beam_damage_mult() * game_framework.frame_time)
+        elif augment.spread_dps() > 0 and server.light.in_spread_light(self.x, self.y):     # 타오르는 원
+            self.burning = 0.2
+            self.take_damage(augment.spread_dps() * game_framework.frame_time)
 
         if self.burning > 0:
             self.burning -= game_framework.frame_time
