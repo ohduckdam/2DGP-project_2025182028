@@ -6,6 +6,7 @@ from sdl2 import (SDL_KEYDOWN, SDL_KEYUP, SDLK_w, SDLK_a, SDLK_s, SDLK_d,
                   SDL_MOUSEWHEEL, SDL_BUTTON_LEFT)
 from transitions import Machine
 
+import augment
 import game_framework
 
 # ---- 수치 (기획서 기준, 나중에 밸런스 조정) ----
@@ -44,8 +45,9 @@ class Run:
         dx, dy = player.dir_x, player.dir_y
         if dx and dy:                         # 대각선은 같은 속도가 되도록 정규화
             dx, dy = dx / math.sqrt(2), dy / math.sqrt(2)
-        player.x += dx * MOVE_SPEED * game_framework.frame_time
-        player.y += dy * MOVE_SPEED * game_framework.frame_time
+        speed = MOVE_SPEED * augment.move_speed_mult()
+        player.x += dx * speed * game_framework.frame_time
+        player.y += dy * speed * game_framework.frame_time
         half_w, half_h = DRAW_W // 2, DRAW_H // 2
         player.x = max(half_w, min(get_canvas_width() - half_w, player.x))
         player.y = max(half_h, min(get_canvas_height() - half_h, player.y))

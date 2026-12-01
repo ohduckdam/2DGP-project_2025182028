@@ -10,6 +10,7 @@ AUGMENTS = {
     'wide_beam': ('굵은 광선', '광선 폭 +30%'),
     'warm_light': ('따스한 빛', '확산 반경 +15%'),
     'burning_circle': ('타오르는 원', '확산 빛 안의 적도 탄다'),
+    'swift_feet': ('가벼운 발', '이동 속도 +15%'),
 }
 
 
@@ -44,3 +45,7 @@ def spread_radius_mult():
 def spread_dps():
     """타오르는 원: 확산 빛 안의 적이 받는 초당 피해"""
     return 8 * level('burning_circle')
+
+
+def move_speed_mult():
+    return 1 + 0.15 * level('swift_feet')
