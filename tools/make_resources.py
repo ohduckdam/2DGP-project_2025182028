@@ -174,6 +174,8 @@ TEXTS = {   # 이름: (글자, 크기, 색)
     'oil_bonus': ('기름 +50', 32, PAPER),
     'ending': ('마침내 해가 떴다', 96, LAMP),
     'ending_hint': ('Enter  타이틀로', 28, PAPER),
+    'pause': ('일시 정지', 72, PAPER),
+    'pause_hint': ('ESC  계속하기   ·   Q  타이틀로', 28, PAPER),
 }
 DIGIT_CHARS = '0123456789:'
 DIGIT_W, DIGIT_H = 20, 36       # ui.py 와 같아야 한다

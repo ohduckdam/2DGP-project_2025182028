@@ -13,6 +13,7 @@ from ui import OilGauge, NightTimer, Banner, BossBar
 from wave import WaveManager
 import gameover_mode
 import ending_mode
+import pause_mode
 
 DAWN_DELAY = 2.0          # 보스를 쓰러뜨린 뒤 엔딩으로 넘어가기까지
 dawn_timer = 0.0
@@ -23,7 +24,7 @@ def handle_events():
         if event.type == SDL_QUIT:
             game_framework.quit()
         elif event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
-            game_framework.quit()
+            game_framework.push_mode(pause_mode)
         else:
             server.player.handle_event(event)
 
