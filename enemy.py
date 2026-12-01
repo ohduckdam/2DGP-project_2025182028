@@ -8,6 +8,7 @@ import game_world
 import server
 
 SPREAD_SLOW = 0.5     # 확산 빛 안에서 이동 속도 배율
+BEAM_DPS = 40         # 광선이 주는 초당 피해
 
 
 def random_edge_position(margin=30):
@@ -37,12 +38,15 @@ class Enemy:
     radius = 18
     draw_size = 48
     speed = 100
+    max_hp = 60
 
     def __init__(self, x, y):
         cls = type(self)
         if cls.image is None:
             cls.image = load_image(cls.image_file)
         self.x, self.y = x, y
+        self.hp = self.max_hp
+        self.dead = False
 
     def move_speed(self):
         speed = self.speed
@@ -63,6 +67,20 @@ class Enemy:
             step = self.move_speed() * game_framework.frame_time
             self.x += ux * step
             self.y += uy * step
+
+        if server.light.in_beam(self.x, self.y, self.radius):
+            self.take_damage(BEAM_DPS * game_framework.frame_time)
+
+    def take_damage(self, amount):
+        if self.dead:
+            return
+        self.hp -= amount
+        if self.hp <= 0:
+            self.die()
+
+    def die(self):
+        self.dead = True
+        game_world.remove_object(self)
 
     def draw(self):
         self.image.draw(self.x, self.y, self.draw_size, self.draw_size)
