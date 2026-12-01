@@ -12,6 +12,10 @@ from player import Player
 from ui import OilGauge, NightTimer, Banner, BossBar
 from wave import WaveManager
 import gameover_mode
+import ending_mode
+
+DAWN_DELAY = 2.0          # 보스를 쓰러뜨린 뒤 엔딩으로 넘어가기까지
+dawn_timer = 0.0
 
 
 def handle_events():
@@ -25,11 +29,13 @@ def handle_events():
 
 
 def init():
+    global dawn_timer
     server.player = Player()
     server.light = Light(server.player)
     server.wave = WaveManager()
     server.boss = None
     server.stats = {'night': 1, 'time': 0.0, 'kills': 0}
+    dawn_timer = DAWN_DELAY
 
     game_world.add_object(Background(), game_world.BACKGROUND)
     game_world.add_object(server.wave, game_world.BACKGROUND)
@@ -60,12 +66,18 @@ def resume():
 
 
 def update():
+    global dawn_timer
     game_world.update()
     game_world.handle_collisions()
 
     server.stats['time'] += game_framework.frame_time
     if server.player.oil <= 0:                      # 빛이 꺼지면 게임 오버
         game_framework.change_mode(gameover_mode)
+        return
+    if server.wave.state == 'DAWN':                 # 보스를 쓰러뜨리면 잠시 뒤 엔딩
+        dawn_timer -= game_framework.frame_time
+        if dawn_timer <= 0:
+            game_framework.change_mode(ending_mode)
 
 
 def render():

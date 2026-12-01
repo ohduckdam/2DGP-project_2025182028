@@ -106,6 +106,9 @@ class Banner:
         cx, cy = get_canvas_width() / 2, get_canvas_height() * 0.7
         if wave.state == 'NIGHT' and NIGHTS[wave.night]['duration'] - wave.time_left < 2.0:
             draw_center(text(f'night{wave.night + 1}_big'), cx, cy)
+        elif wave.state == 'CLEAR':
+            draw_center(text('night_clear'), cx, cy)
+            draw_center(text('oil_bonus'), cx, cy - 64)
         elif wave.state == 'BOSS' and wave.boss_banner > 0:
             draw_center(text('boss_appear'), cx, cy)
 
