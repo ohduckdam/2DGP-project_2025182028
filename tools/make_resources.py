@@ -153,6 +153,9 @@ TEXTS = {   # 이름: (글자, 크기, 색)
     'night3_big': ('세 번째 밤', 64, LAMP),
     'spread': ('확산', 24, LAMP),
     'focus': ('집중', 24, LAMP),
+    'night3_boss': ('세 번째 밤 · 보스전', 26, PAPER),
+    'boss_appear': ('어둠의 근원이 나타났다', 56, BLOOD),
+    'boss_label': ('어둠의 근원', 24, PAPER),
 }
 DIGIT_CHARS = '0123456789:'
 DIGIT_W, DIGIT_H = 20, 36       # ui.py 와 같아야 한다

@@ -91,6 +91,8 @@ class NightTimer:
             t = mmss(wave.time_left)
             Digits.draw(t, right - Digits.width(t), cy)
             draw_right(text(f'night{wave.night + 1}'), right - Digits.width(t) - 12, cy)
+        elif wave.state == 'BOSS':
+            draw_right(text('night3_boss'), right, cy)
 
 
 class Banner:
@@ -104,3 +106,30 @@ class Banner:
         cx, cy = get_canvas_width() / 2, get_canvas_height() * 0.7
         if wave.state == 'NIGHT' and NIGHTS[wave.night]['duration'] - wave.time_left < 2.0:
             draw_center(text(f'night{wave.night + 1}_big'), cx, cy)
+        elif wave.state == 'BOSS' and wave.boss_banner > 0:
+            draw_center(text('boss_appear'), cx, cy)
+
+
+class BossBar:
+    """보스가 있을 때 화면 위쪽 가운데 체력바"""
+    W, H = 600, 14
+
+    def __init__(self):
+        self.back = load_image('resource/hp_bar_back.png')
+        self.fill = load_image('resource/hp_bar_fill.png')
+
+    def update(self):
+        pass
+
+    def draw(self):
+        boss = server.boss
+        if boss is None or boss.dead:
+            return
+        cx, top = get_canvas_width() / 2, get_canvas_height()
+        draw_center(text('boss_label'), cx, top - 30)
+        y = top - 62
+        self.back.draw(cx, y, BossBar.W + 4, BossBar.H + 4)
+        ratio = max(0.0, boss.hp / boss.max_hp)
+        w = BossBar.W * ratio
+        if w >= 1:
+            self.fill.clip_draw(0, 0, max(1, int(64 * ratio)), 6, cx - BossBar.W / 2 + w / 2, y, w, BossBar.H)

@@ -9,7 +9,7 @@ from enemy import GlowPainter
 from events import get_events      # 마우스 휠까지 받기 위해 pico2d 대신 events.py 의 get_events 사용
 from light import Light
 from player import Player
-from ui import OilGauge, NightTimer, Banner
+from ui import OilGauge, NightTimer, Banner, BossBar
 from wave import WaveManager
 
 
@@ -27,6 +27,7 @@ def init():
     server.player = Player()
     server.light = Light(server.player)
     server.wave = WaveManager()
+    server.boss = None
 
     game_world.add_object(Background(), game_world.BACKGROUND)
     game_world.add_object(server.wave, game_world.BACKGROUND)
@@ -36,6 +37,7 @@ def init():
     game_world.add_object(OilGauge(server.player), game_world.UI)
     game_world.add_object(NightTimer(), game_world.UI)
     game_world.add_object(Banner(), game_world.UI)
+    game_world.add_object(BossBar(), game_world.UI)
     game_world.add_collision_pair('player:enemy', server.player, None)
     game_world.add_collision_pair('player:oil', server.player, None)
 
@@ -44,6 +46,7 @@ def finish():
     game_world.clear()
     server.player, server.light = None, None
     server.wave = None
+    server.boss = None
 
 
 def pause():

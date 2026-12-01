@@ -2,3 +2,4 @@
 player = None
 light = None
 wave = None
+boss = None

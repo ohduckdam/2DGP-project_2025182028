@@ -3,6 +3,7 @@ import random
 import game_framework
 import game_world
 import server
+from boss import Boss
 from enemy import Enemy, Shade, Ghost, random_edge_position, spawn
 
 # 밤별 설정: 길이(초), 적 생성 간격(초), 유령 비율
@@ -38,6 +39,13 @@ class WaveManager:
             if isinstance(o, Enemy):
                 game_world.remove_object(o)
 
+    def start_boss(self):
+        self.state = 'BOSS'
+        self.boss_banner = 2.5               # '보스 등장' 안내를 보여줄 시간
+        server.boss = Boss()
+        game_world.add_object(server.boss, game_world.GLOW)
+        game_world.add_collision_pair('player:enemy', None, server.boss)
+
     def update(self):
         dt = game_framework.frame_time
         if self.state == 'NIGHT':
@@ -50,7 +58,7 @@ class WaveManager:
                 self.time_left = 0
                 self.clear_enemies()
                 if self.night == len(NIGHTS) - 1:
-                    self.state = 'DAWN'
+                    self.start_boss()
                 else:
                     self.state = 'CLEAR'
                     self.clear_timer = CLEAR_TIME
@@ -59,6 +67,11 @@ class WaveManager:
             self.clear_timer -= dt
             if self.clear_timer <= 0:
                 self.start_night(self.night + 1)
+        elif self.state == 'BOSS':
+            self.boss_banner -= dt
+            if server.boss.dead:
+                self.clear_enemies()
+                self.state = 'DAWN'
 
     def draw(self):
         pass
