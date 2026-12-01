@@ -69,6 +69,7 @@ class Enemy:
     max_hp = 60
     contact_damage = 15
     oil_drop = 8
+    slowed_by_light = True
     hp_back = None
     hp_fill = None
 
@@ -87,7 +88,7 @@ class Enemy:
 
     def move_speed(self):
         speed = self.speed
-        if server.light.in_spread_light(self.x, self.y):
+        if self.slowed_by_light and server.light.in_spread_light(self.x, self.y):
             speed *= SPREAD_SLOW
         return speed
 
@@ -162,6 +163,35 @@ class Shade(Enemy):
         if Shade.eyes is None:
             Shade.eyes = load_image('resource/shade_eyes.png')
         Shade.eyes.draw(self.x, self.y, self.draw_size, self.draw_size)
+
+
+class Ghost(Enemy):
+    """유령: 흔들리며 다가온다. 빛에 느려지지 않고, 확산 빛 안에서는 거의 투명해진다."""
+    image_file = 'resource/enemy_ghost.png'
+    speed = 80
+    max_hp = 40
+    oil_drop = 15
+    slowed_by_light = False
+
+    def __init__(self, x, y):
+        super().__init__(x, y)
+        self.wobble = random.uniform(0, 6.28)
+
+    def steer(self, ux, uy):
+        self.wobble += 3 * game_framework.frame_time
+        a = math.sin(self.wobble) * 0.7            # 좌우로 최대 40도 정도 흔들림
+        return (ux * math.cos(a) - uy * math.sin(a),
+                ux * math.sin(a) + uy * math.cos(a))
+
+    def draw(self):
+        pass                                        # 유령은 어둠 위(GLOW)에만 그린다
+
+    def draw_glow(self):
+        alpha = 0.25 if server.light.in_spread_light(self.x, self.y) else 0.75
+        self.image.opacify(alpha)
+        self.image.draw(self.x, self.y, self.draw_size, self.draw_size)
+        self.image.opacify(1.0)
+        self.draw_hp_bar()
 
 
 class GlowPainter:

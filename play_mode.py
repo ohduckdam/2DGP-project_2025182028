@@ -1,3 +1,5 @@
+import random
+
 from pico2d import clear_canvas, update_canvas
 from sdl2 import SDL_QUIT, SDL_KEYDOWN, SDLK_ESCAPE
 
@@ -5,7 +7,7 @@ import game_framework
 import game_world
 import server
 from background import Background
-from enemy import Shade, random_edge_position, spawn
+from enemy import Shade, Ghost, random_edge_position, spawn
 from enemy import GlowPainter
 from events import get_events      # 마우스 휠까지 받기 위해 pico2d 대신 events.py 의 get_events 사용
 from light import Light
@@ -64,7 +66,7 @@ def update():
     if spawn_timer <= 0:
         spawn_timer = SPAWN_INTERVAL
         x, y = random_edge_position()
-        spawn(Shade, x, y)
+        spawn(Ghost if random.random() < 0.3 else Shade, x, y)
 
 
 def render():
