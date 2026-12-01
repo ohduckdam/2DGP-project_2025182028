@@ -151,3 +151,21 @@ class Enemy:
 class Shade(Enemy):
     """그림자: 곧장 추격. 확산 빛 안에서 느려진다. 어둠 속에서도 붉은 눈이 보인다."""
     image_file = 'resource/enemy_shade.png'
+    eyes = None
+
+    def draw_glow(self):
+        if Shade.eyes is None:
+            Shade.eyes = load_image('resource/shade_eyes.png')
+        Shade.eyes.draw(self.x, self.y, self.draw_size, self.draw_size)
+
+
+class GlowPainter:
+    """GLOW 레이어에서 적들의 draw_glow 를 불러 준다 (어둠 위에 그려야 하는 부분)"""
+
+    def update(self):
+        pass
+
+    def draw(self):
+        for o in game_world.objects(game_world.OBJECT):
+            if hasattr(o, 'draw_glow'):
+                o.draw_glow()

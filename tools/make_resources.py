@@ -121,6 +121,18 @@ def make_ember():
     im.save(os.path.join(OUT, 'ember.png'))
 
 
+def make_shade_eyes():
+    """그림자 스프라이트에서 붉은 눈 픽셀만 남긴 이미지 (어둠 속에서도 보이게)"""
+    src = Image.open(os.path.join(OUT, 'enemy_shade.png')).convert('RGBA')
+    im = Image.new('RGBA', src.size, (0, 0, 0, 0))
+    for y in range(src.height):
+        for x in range(src.width):
+            r, g, b, a = src.getpixel((x, y))
+            if a and r > 200 and g < 120:
+                im.putpixel((x, y), (r, g, b, a))
+    im.save(os.path.join(OUT, 'shade_eyes.png'))
+
+
 if __name__ == '__main__':
     make_spread_hole()
     make_focus_hole()
@@ -128,4 +140,5 @@ if __name__ == '__main__':
     make_oil_bar()
     make_background()
     make_ember()
+    make_shade_eyes()
     print('resource/ 폴더에 이미지를 만들었습니다.')

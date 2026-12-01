@@ -6,6 +6,7 @@ import game_world
 import server
 from background import Background
 from enemy import Shade, random_edge_position, spawn
+from enemy import GlowPainter
 from events import get_events      # 마우스 휠까지 받기 위해 pico2d 대신 events.py 의 get_events 사용
 from light import Light
 from player import Player
@@ -34,6 +35,7 @@ def init():
     game_world.add_object(Background(), game_world.BACKGROUND)
     game_world.add_object(server.player, game_world.OBJECT)
     game_world.add_object(server.light, game_world.DARKNESS)
+    game_world.add_object(GlowPainter(), game_world.GLOW)
     game_world.add_object(OilGauge(server.player), game_world.UI)
     game_world.add_collision_pair('player:enemy', server.player, None)
 
