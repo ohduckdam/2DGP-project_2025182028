@@ -71,6 +71,7 @@ class Player:
         self.mouse_x, self.mouse_y = self.x + 100, self.y
         self.radius = RADIUS
         self.invincible = 0.0                 # 남은 무적 시간
+        self.xp = 0                           # 빛 조각 (경험치)
 
         self.states = {'IDLE': Idle(), 'RUN': Run()}
         self.machine = Machine(
@@ -150,11 +151,16 @@ class Player:
     def add_oil(self, amount):
         self.oil = min(MAX_OIL, self.oil + amount)
 
+    def add_xp(self, amount):
+        self.xp += amount
+
     def handle_collision(self, group, other):
         if group == 'player:enemy':
             self.hit(other.contact_damage)
         elif group == 'player:oil':
             self.add_oil(other.amount)
+        elif group == 'player:shard':
+            self.add_xp(other.amount)
 
     # ---- 매 프레임 ----
     def update(self):

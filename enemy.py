@@ -7,6 +7,7 @@ import game_framework
 import game_world
 import server
 from oil import Oil
+from xp import Shard
 
 SPREAD_SLOW = 0.5     # 확산 빛 안에서 이동 속도 배율
 BEAM_DPS = 40         # 광선이 주는 초당 피해
@@ -69,6 +70,7 @@ class Enemy:
     max_hp = 60
     contact_damage = 15
     oil_drop = 4
+    xp = 1                     # 떨어뜨리는 빛 조각
     slowed_by_light = True
     hp_back = None
     hp_fill = None
@@ -130,6 +132,9 @@ class Enemy:
         oil = Oil(self.x, self.y, self.oil_drop)
         game_world.add_object(oil, game_world.ITEM)
         game_world.add_collision_pair('player:oil', None, oil)
+        shard = Shard(self.x + 12, self.y + 8, self.xp)
+        game_world.add_object(shard, game_world.ITEM)
+        game_world.add_collision_pair('player:shard', None, shard)
         server.stats['kills'] += 1
 
     def handle_collision(self, group, other):
@@ -172,6 +177,7 @@ class Ghost(Enemy):
     speed = 80
     max_hp = 40
     oil_drop = 8
+    xp = 2
     slowed_by_light = False
 
     def __init__(self, x, y):

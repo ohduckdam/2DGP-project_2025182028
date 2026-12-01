@@ -133,6 +133,19 @@ def make_shade_eyes():
     im.save(os.path.join(OUT, 'shade_eyes.png'))
 
 
+def make_shard():
+    """빛 조각: 가운데가 밝은 작은 마름모"""
+    n = 14
+    im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    for y in range(n):
+        for x in range(n):
+            d = abs(x + 0.5 - n / 2) + abs(y + 0.5 - n / 2)
+            if d <= n / 2:
+                t = d / (n / 2)
+                im.putpixel((x, y), (int(255 - 80 * t), int(250 - 40 * t), int(200 + 40 * t), 255))
+    im.save(os.path.join(OUT, 'shard.png'))
+
+
 def make_red():
     """보스 돌진 예고선"""
     Image.new('RGBA', (8, 8), (230, 60, 70, 255)).save(os.path.join(OUT, 'red.png'))
@@ -232,4 +245,5 @@ if __name__ == '__main__':
     make_texts()
     make_digits()
     make_red()
+    make_shard()
     print('resource/ 폴더에 이미지를 만들었습니다.')

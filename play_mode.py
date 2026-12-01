@@ -49,6 +49,7 @@ def init():
     game_world.add_object(BossBar(), game_world.UI)
     game_world.add_collision_pair('player:enemy', server.player, None)
     game_world.add_collision_pair('player:oil', server.player, None)
+    game_world.add_collision_pair('player:shard', server.player, None)
 
 
 def finish():
