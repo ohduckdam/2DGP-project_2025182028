@@ -1,4 +1,4 @@
-# 1주차 리소스 생성 스크립트 (Pillow 필요: pip install pillow)
+# 리소스 생성 스크립트 (Pillow 필요: pip install pillow)
 # 실행: 저장소 최상위 폴더에서  python tools/make_resources.py
 # 어둠 마스크 크기나 부드러움을 바꾸고 싶을 때 다시 실행하면 resource/ 폴더 이미지가 새로 만들어진다.
 import math
@@ -111,10 +111,21 @@ def make_background():
     im.resize((w * 2, h * 2), Image.NEAREST).save(os.path.join(OUT, 'background.png'))
 
 
+def make_ember():
+    """적이 탈 때 튀는 불꽃 (4x4)"""
+    im = Image.new('RGBA', (4, 4), (255, 140, 50, 255))
+    im.putpixel((1, 1), (255, 230, 120, 255))
+    im.putpixel((2, 1), (255, 230, 120, 255))
+    for x, y in [(0, 0), (3, 0), (0, 3), (3, 3)]:
+        im.putpixel((x, y), (0, 0, 0, 0))
+    im.save(os.path.join(OUT, 'ember.png'))
+
+
 if __name__ == '__main__':
     make_spread_hole()
     make_focus_hole()
     make_dark()
     make_oil_bar()
     make_background()
+    make_ember()
     print('resource/ 폴더에 이미지를 만들었습니다.')

@@ -32,6 +32,30 @@ def spawn(cls, x, y):
     return enemy
 
 
+class Ember:
+    """적이 광선에 탈 때 튀는 불꽃"""
+    image = None
+    LIFE = 0.4
+
+    def __init__(self, x, y):
+        if Ember.image is None:
+            Ember.image = load_image('resource/ember.png')
+        self.x = x + random.uniform(-14, 14)
+        self.y = y + random.uniform(-10, 8)
+        self.life = Ember.LIFE
+
+    def update(self):
+        self.life -= game_framework.frame_time
+        self.y += 50 * game_framework.frame_time
+        if self.life <= 0:
+            game_world.remove_object(self)
+
+    def draw(self):
+        Ember.image.opacify(max(0.0, self.life / Ember.LIFE))
+        Ember.image.draw(self.x, self.y, 6, 6)
+        Ember.image.opacify(1.0)
+
+
 class Enemy:
     """적 공통: 호롱을 향해 다가오고, 광선에 타서 체력이 줄고, 0이 되면 사라진다."""
     image_file = None
@@ -53,6 +77,8 @@ class Enemy:
         self.x, self.y = x, y
         self.hp = self.max_hp
         self.dead = False
+        self.burning = 0.0          # 남은 불꽃 효과 시간
+        self.ember_timer = 0.0
 
     def move_speed(self):
         speed = self.speed
@@ -75,7 +101,15 @@ class Enemy:
             self.y += uy * step
 
         if server.light.in_beam(self.x, self.y, self.radius):
+            self.burning = 0.2
             self.take_damage(BEAM_DPS * game_framework.frame_time)
+
+        if self.burning > 0:
+            self.burning -= game_framework.frame_time
+            self.ember_timer -= game_framework.frame_time
+            if self.ember_timer <= 0:
+                self.ember_timer = 0.05
+                game_world.add_object(Ember(self.x, self.y), game_world.GLOW)
 
     def take_damage(self, amount):
         if self.dead:
