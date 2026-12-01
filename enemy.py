@@ -68,7 +68,7 @@ class Enemy:
     speed = 100
     max_hp = 60
     contact_damage = 15
-    oil_drop = 8
+    oil_drop = 4
     slowed_by_light = True
     hp_back = None
     hp_fill = None
@@ -171,7 +171,7 @@ class Ghost(Enemy):
     image_file = 'resource/enemy_ghost.png'
     speed = 80
     max_hp = 40
-    oil_drop = 15
+    oil_drop = 8
     slowed_by_light = False
 
     def __init__(self, x, y):

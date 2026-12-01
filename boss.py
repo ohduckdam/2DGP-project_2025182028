@@ -8,7 +8,7 @@ import game_world
 import server
 from enemy import BEAM_DPS, Ember, Shade, spawn
 
-MAX_HP = 800
+MAX_HP = 1000
 SPEED = 60
 CHASE_TIME = 4.0              # 패턴 사이에 추격하는 시간
 CONTACT_DAMAGE = 20

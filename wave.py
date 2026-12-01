@@ -9,7 +9,7 @@ from enemy import Enemy, Shade, Ghost, random_edge_position, spawn
 # 밤별 설정: 길이(초), 적 생성 간격(초), 유령 비율
 NIGHTS = [
     {'duration': 90, 'interval': 3.0, 'ghost_ratio': 0.0},
-    {'duration': 120, 'interval': 2.0, 'ghost_ratio': 0.3},
+    {'duration': 120, 'interval': 1.8, 'ghost_ratio': 0.3},
     {'duration': 60, 'interval': 2.0, 'ghost_ratio': 0.3},     # 이 밤이 끝나면 보스 등장
 ]
 CLEAR_TIME = 3.0          # 밤과 밤 사이 쉬는 시간
