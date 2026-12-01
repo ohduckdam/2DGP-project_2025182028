@@ -5,7 +5,7 @@ import math
 import os
 import random
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'resource')
 os.makedirs(OUT, exist_ok=True)
@@ -133,6 +133,71 @@ def make_shade_eyes():
     im.save(os.path.join(OUT, 'shade_eyes.png'))
 
 
+# ---- 글자 이미지 (pico2d 에서 한글 폰트 없이 쓰려고 미리 그려 둔다) ----
+PAPER = (246, 239, 217)
+LAMP = (255, 181, 71)
+MUTED = (201, 195, 223)
+BLOOD = (235, 90, 100)
+FONT_CANDIDATES = [                     # (폰트 파일, ttc 안의 번호)
+    (r'C:\Windows\Fonts\malgunbd.ttf', 0),
+    (r'C:\Windows\Fonts\malgun.ttf', 0),
+    ('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc', 1),
+    ('/System/Library/Fonts/AppleSDGothicNeo.ttc', 0),
+]
+TEXTS = {   # 이름: (글자, 크기, 색)
+    'night1': ('첫 번째 밤 · 새벽까지', 26, PAPER),
+    'night2': ('두 번째 밤 · 새벽까지', 26, PAPER),
+    'night3': ('세 번째 밤 · 새벽까지', 26, PAPER),
+    'night1_big': ('첫 번째 밤', 64, LAMP),
+    'night2_big': ('두 번째 밤', 64, LAMP),
+    'night3_big': ('세 번째 밤', 64, LAMP),
+    'spread': ('확산', 24, LAMP),
+    'focus': ('집중', 24, LAMP),
+}
+DIGIT_CHARS = '0123456789:'
+DIGIT_W, DIGIT_H = 20, 36       # ui.py 와 같아야 한다
+
+
+def load_font(size):
+    for path, index in FONT_CANDIDATES:
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size, index=index)
+    raise FileNotFoundError('한글 폰트를 찾을 수 없습니다. FONT_CANDIDATES 에 폰트 경로를 추가하세요.')
+
+
+def render_text(s, size, color):
+    """글자 + 아래쪽 그림자를 그린 투명 배경 이미지"""
+    font = load_font(size)
+    left, top, right, bottom = font.getbbox(s)
+    pad = 4
+    im = Image.new('RGBA', (right - left + pad * 2 + 2, bottom - top + pad * 2 + 2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.text((pad - left + 2, pad - top + 2), s, font=font, fill=(5, 4, 15, 200))
+    d.text((pad - left, pad - top), s, font=font, fill=color + (255,))
+    return im
+
+
+def make_texts():
+    folder = os.path.join(OUT, 'text')
+    os.makedirs(folder, exist_ok=True)
+    for name, (s, size, color) in TEXTS.items():
+        render_text(s, size, color).save(os.path.join(folder, name + '.png'))
+
+
+def make_digits():
+    """숫자 시트: '0123456789:' 를 한 칸에 하나씩"""
+    font = load_font(28)
+    sheet = Image.new('RGBA', (DIGIT_W * len(DIGIT_CHARS), DIGIT_H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(sheet)
+    for i, ch in enumerate(DIGIT_CHARS):
+        left, top, right, bottom = font.getbbox(ch)
+        x = i * DIGIT_W + (DIGIT_W - (right - left)) / 2 - left
+        y = (DIGIT_H - (bottom - top)) / 2 - top
+        d.text((x + 2, y + 2), ch, font=font, fill=(5, 4, 15, 200))
+        d.text((x, y), ch, font=font, fill=PAPER + (255,))
+    sheet.save(os.path.join(OUT, 'text', 'digits.png'))
+
+
 if __name__ == '__main__':
     make_spread_hole()
     make_focus_hole()
@@ -141,4 +206,6 @@ if __name__ == '__main__':
     make_background()
     make_ember()
     make_shade_eyes()
+    make_texts()
+    make_digits()
     print('resource/ 폴더에 이미지를 만들었습니다.')

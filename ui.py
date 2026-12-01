@@ -1,10 +1,58 @@
-from pico2d import load_image, get_canvas_height
+from pico2d import load_image, get_canvas_width, get_canvas_height
 
+import server
 from player import MAX_OIL
+from wave import NIGHTS
 
 BAR_LEFT, BAR_TOP = 24, 24            # 화면 왼쪽 위에서 떨어진 거리
 BACK_W, BACK_H = 204, 20
 FILL_W, FILL_H = 200, 16
+
+# ---- 글자 이미지 (tools/make_resources.py 가 resource/text/ 에 만든다) ----
+DIGIT_CHARS = '0123456789:'
+DIGIT_W, DIGIT_H = 20, 36             # digits.png 한 칸 크기 (make_resources.py 와 같아야 한다)
+_texts = {}
+
+
+def text(name):
+    if name not in _texts:
+        _texts[name] = load_image(f'resource/text/{name}.png')
+    return _texts[name]
+
+
+def draw_left(img, left, cy, scale=1.0):
+    img.draw(left + img.w * scale / 2, cy, img.w * scale, img.h * scale)
+
+
+def draw_right(img, right, cy, scale=1.0):
+    img.draw(right - img.w * scale / 2, cy, img.w * scale, img.h * scale)
+
+
+def draw_center(img, cx, cy, scale=1.0):
+    img.draw(cx, cy, img.w * scale, img.h * scale)
+
+
+def mmss(seconds):
+    s = max(0, int(seconds + 0.999))
+    return f'{s // 60:02d}:{s % 60:02d}'
+
+
+class Digits:
+    """숫자와 ':' 를 digits.png 에서 잘라서 그린다"""
+    image = None
+
+    @staticmethod
+    def width(s, scale=1.0):
+        return len(s) * DIGIT_W * scale
+
+    @staticmethod
+    def draw(s, left, cy, scale=1.0):
+        if Digits.image is None:
+            Digits.image = load_image('resource/text/digits.png')
+        w, h = DIGIT_W * scale, DIGIT_H * scale
+        for i, ch in enumerate(s):
+            index = DIGIT_CHARS.index(ch)
+            Digits.image.clip_draw(index * DIGIT_W, 0, DIGIT_W, DIGIT_H, left + w * i + w / 2, cy, w, h)
 
 
 class OilGauge:
@@ -25,3 +73,34 @@ class OilGauge:
         if w > 0:
             # 남은 기름 비율만큼만 잘라서 왼쪽부터 그린다
             self.fill.clip_draw(0, 0, w, FILL_H, BAR_LEFT + 2 + w / 2, cy)
+        mode = 'spread' if self.player.light_mode == 'SPREAD' else 'focus'                    # 빛 모드 표시
+        draw_left(text(mode), BAR_LEFT + BACK_W + 16, cy)
+
+
+class NightTimer:
+    """오른쪽 위: 몇 번째 밤인지와 새벽까지 남은 시간"""
+
+    def update(self):
+        pass
+
+    def draw(self):
+        wave = server.wave
+        right = get_canvas_width() - 24
+        cy = get_canvas_height() - BAR_TOP - BACK_H / 2
+        if wave.state in ('NIGHT', 'CLEAR'):
+            t = mmss(wave.time_left)
+            Digits.draw(t, right - Digits.width(t), cy)
+            draw_right(text(f'night{wave.night + 1}'), right - Digits.width(t) - 12, cy)
+
+
+class Banner:
+    """화면 가운데 큰 안내 문구 (밤 시작, 밤 클리어, 보스 등장)"""
+
+    def update(self):
+        pass
+
+    def draw(self):
+        wave = server.wave
+        cx, cy = get_canvas_width() / 2, get_canvas_height() * 0.7
+        if wave.state == 'NIGHT' and NIGHTS[wave.night]['duration'] - wave.time_left < 2.0:
+            draw_center(text(f'night{wave.night + 1}_big'), cx, cy)
