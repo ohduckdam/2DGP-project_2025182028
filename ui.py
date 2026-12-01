@@ -136,3 +136,27 @@ class BossBar:
         w = BossBar.W * ratio
         if w >= 1:
             self.fill.clip_draw(0, 0, max(1, int(64 * ratio)), 6, cx - BossBar.W / 2 + w / 2, y, w, BossBar.H)
+
+
+class XPBar:
+    """화면 아래쪽: 빛 조각(경험치) 바와 레벨"""
+
+    def __init__(self):
+        self.back = load_image('resource/dark.png')
+        self.fill = load_image('resource/xp_fill.png')
+
+    def update(self):
+        pass
+
+    def draw(self):
+        p = server.player
+        w = get_canvas_width()
+        self.back.opacify(0.8)
+        self.back.draw(w / 2, 6, w, 12)
+        self.back.opacify(1.0)
+        ratio = min(1.0, p.xp / p.xp_needed())
+        if ratio > 0:
+            self.fill.draw(w * ratio / 2, 6, w * ratio, 8)
+        lv = text('lv')
+        draw_left(lv, 16, 34)
+        Digits.draw(str(p.level), 16 + lv.w + 6, 34)

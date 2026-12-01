@@ -146,6 +146,10 @@ def make_shard():
     im.save(os.path.join(OUT, 'shard.png'))
 
 
+def make_xp_fill():
+    Image.new('RGBA', (4, 4), (150, 220, 255, 255)).save(os.path.join(OUT, 'xp_fill.png'))
+
+
 def make_red():
     """보스 돌진 예고선"""
     Image.new('RGBA', (8, 8), (230, 60, 70, 255)).save(os.path.join(OUT, 'red.png'))
@@ -189,6 +193,7 @@ TEXTS = {   # 이름: (글자, 크기, 색)
     'ending_hint': ('Enter  타이틀로', 28, PAPER),
     'pause': ('일시 정지', 72, PAPER),
     'pause_hint': ('ESC  계속하기   ·   Q  타이틀로', 28, PAPER),
+    'lv': ('Lv', 26, PAPER),
 }
 DIGIT_CHARS = '0123456789:'
 DIGIT_W, DIGIT_H = 20, 36       # ui.py 와 같아야 한다
@@ -246,4 +251,5 @@ if __name__ == '__main__':
     make_digits()
     make_red()
     make_shard()
+    make_xp_fill()
     print('resource/ 폴더에 이미지를 만들었습니다.')

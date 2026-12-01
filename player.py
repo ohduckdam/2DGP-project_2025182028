@@ -72,6 +72,8 @@ class Player:
         self.radius = RADIUS
         self.invincible = 0.0                 # 남은 무적 시간
         self.xp = 0                           # 빛 조각 (경험치)
+        self.level = 1
+        self.pending_levelups = 0             # 아직 고르지 않은 레벨업 수
 
         self.states = {'IDLE': Idle(), 'RUN': Run()}
         self.machine = Machine(
@@ -153,6 +155,14 @@ class Player:
 
     def add_xp(self, amount):
         self.xp += amount
+        while self.xp >= self.xp_needed():
+            self.xp -= self.xp_needed()
+            self.level += 1
+            self.pending_levelups += 1
+
+    def xp_needed(self):
+        """다음 레벨까지 필요한 빛 조각"""
+        return 4 + 2 * self.level
 
     def handle_collision(self, group, other):
         if group == 'player:enemy':
